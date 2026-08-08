@@ -1,1 +1,2 @@
 - [Character animation assets](character-animation-assets.md) — sprite sequences are public runtime assets; preload numbered frames and advance them from the movement loop.
+- [Map editor persistence](map-editor-persistence.md) — dev-only tile editing saves the playable map as project JSON through the Vite server.
