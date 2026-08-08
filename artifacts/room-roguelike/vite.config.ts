@@ -1,69 +1,9 @@
-import fs from 'node:fs';
 import path from 'path';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
 import runtimeErrorOverlay from '@replit/vite-plugin-runtime-error-modal';
-
-const mapFilePath = path.resolve(import.meta.dirname, 'public', 'map.json');
-
-function roomMapEditorPlugin() {
-  return {
-    name: 'room-map-editor',
-    configureServer(server: { middlewares: { use: (path: string, handler: (req: any, res: any, next: () => void) => void) => void } }) {
-      server.middlewares.use('/__room-map', (req, res, next) => {
-        if (req.method === 'GET') {
-          try {
-            const map = fs.readFileSync(mapFilePath, 'utf8');
-            res.statusCode = 200;
-            res.setHeader('Content-Type', 'application/json');
-            res.end(map);
-          } catch {
-            res.statusCode = 404;
-            res.end('{"error":"Map has not been saved yet."}');
-          }
-          return;
-        }
-
-        if (req.method !== 'POST') {
-          next();
-          return;
-        }
-
-        let body = '';
-        req.setEncoding('utf8');
-        req.on('data', (chunk: string) => {
-          body += chunk;
-          if (body.length > 2_000_000) req.destroy();
-        });
-        req.on('end', () => {
-          try {
-            const parsed = JSON.parse(body);
-            if (
-              !parsed ||
-              parsed.version !== 1 ||
-              !Number.isInteger(parsed.width) ||
-              !Number.isInteger(parsed.height) ||
-              !Array.isArray(parsed.cells) ||
-              parsed.cells.length !== parsed.width * parsed.height
-            ) {
-              throw new Error('Invalid map payload');
-            }
-            fs.writeFileSync(mapFilePath, `${JSON.stringify(parsed, null, 2)}\n`, 'utf8');
-            res.statusCode = 200;
-            res.setHeader('Content-Type', 'application/json');
-            res.end('{"saved":true}');
-          } catch {
-            res.statusCode = 400;
-            res.end('{"error":"Invalid map payload."}');
-          }
-        });
-        return;
-      });
-    },
-  };
-}
 
 const rawPort = process.env.PORT;
 
@@ -92,7 +32,6 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    roomMapEditorPlugin(),
     runtimeErrorOverlay(),
     ...(process.env.NODE_ENV !== 'production' &&
     process.env.REPL_ID !== undefined
