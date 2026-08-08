@@ -56,8 +56,8 @@
 
 .world {
   position: absolute;
-  width: 2304px;
-  height: 1536px;
+  width: 1536px;
+  height: 1024px;
   transform-origin: 0 0;
   will-change: transform;
 }
@@ -105,17 +105,17 @@
 .player {
   position: absolute;
   z-index: 5;
-  width: 96px;
-  height: 96px;
-  margin: -48px 0 0 -48px;
+  width: 128px;
+  height: 128px;
+  margin: -64px 0 0 -64px;
   pointer-events: none;
   will-change: left, top;
 }
 
 .player-sprite {
   display: block;
-  width: 96px;
-  height: 96px;
+  width: 128px;
+  height: 128px;
   image-rendering: pixelated;
   object-fit: contain;
 }
