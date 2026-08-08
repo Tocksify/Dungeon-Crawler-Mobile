@@ -53,6 +53,7 @@ const SPRITE_DIRECTIONS: Record<Direction, string> = {
   left: 'west',
   right: 'east',
 };
+const SPRITE_FRAMES = Array.from({ length: 8 }, (_, frame) => `frame_${String(frame).padStart(3, '0')}.png`);
 const directionVector: Record<Direction, Point> = {
   up: { x: 0, y: -1 },
   down: { x: 0, y: 1 },
@@ -82,6 +83,10 @@ function tileAt(column: number, row: number) {
   return ASCII_MAP[row]?.[column] ?? '#';
 }
 
+function spritePath(state: 'Idle' | 'Running', direction: Direction, frame: number) {
+  return `${import.meta.env.BASE_URL}ourcharacter/${state}/animations/${SPRITE_DIRECTIONS[direction]}/${SPRITE_FRAMES[frame]}`;
+}
+
 function canOccupy(point: Point) {
   const minColumn = Math.floor((point.x - PLAYER_RADIUS) / TILE_SIZE);
   const maxColumn = Math.floor((point.x + PLAYER_RADIUS) / TILE_SIZE);
@@ -108,6 +113,7 @@ function App() {
   const facingRef = useRef<Direction>('down');
   const frameRef = useRef<number | undefined>(undefined);
   const lastFrameRef = useRef<number | undefined>(undefined);
+  const animationClockRef = useRef(0);
   const playfieldRef = useRef<HTMLDivElement>(null);
 
   const setDirection = useCallback((direction: Direction, active: boolean) => {
@@ -163,6 +169,23 @@ function App() {
   }, [setDirection]);
 
   useEffect(() => {
+    const preload = SPRITE_FRAMES.flatMap((frame) =>
+      (['Idle', 'Running'] as const).flatMap((state) =>
+        (Object.keys(SPRITE_DIRECTIONS) as Direction[]).map((direction) => {
+          const image = new Image();
+          image.src = spritePath(state, direction, Number(frame.slice(6, 9)));
+          return image;
+        }),
+      ),
+    );
+    return () => {
+      preload.forEach((image) => {
+        image.src = '';
+      });
+    };
+  }, []);
+
+  useEffect(() => {
     const tick = (timestamp: number) => {
       const previous = lastFrameRef.current ?? timestamp;
       const elapsed = Math.min(40, timestamp - previous);
@@ -177,11 +200,6 @@ function App() {
       const length = Math.hypot(dx, dy);
 
       if (length > 0) {
-        const leadingDirection = held[held.length - 1];
-        if (leadingDirection && leadingDirection !== facingRef.current) {
-          facingRef.current = leadingDirection;
-          setFacing(leadingDirection);
-        }
         const distance = 0.35 * elapsed;
         const next = {
           x: clamp(playerRef.current.x + (dx / length) * distance, PLAYER_RADIUS, WORLD.width - PLAYER_RADIUS),
@@ -192,8 +210,18 @@ function App() {
           setPlayer(next);
         }
         setIsMoving(true);
+        animationClockRef.current += elapsed;
+        if (animationClockRef.current >= 90) {
+          animationClockRef.current = 0;
+          setAnimationFrame((frame) => (frame + 1) % 8);
+        }
       } else {
         setIsMoving(false);
+        animationClockRef.current += elapsed;
+        if (animationClockRef.current >= 180) {
+          animationClockRef.current = 0;
+          setAnimationFrame((frame) => (frame + 1) % 8);
+        }
       }
       frameRef.current = requestAnimationFrame(tick);
     };
@@ -203,19 +231,12 @@ function App() {
     };
   }, []);
 
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setAnimationFrame((frame) => (frame + 1) % 8);
-    }, isMoving ? 90 : 180);
-    return () => window.clearInterval(interval);
-  }, [isMoving]);
-
   const camera = useMemo(() => ({
     x: clamp(viewport.width / 2 - player.x, viewport.width - WORLD.width, 0),
     y: clamp(viewport.height / 2 - player.y, viewport.height - WORLD.height, 0),
   }), [player, viewport]);
 
-  const spritePath = `${import.meta.env.BASE_URL}ourcharacter/${isMoving ? 'Running' : 'Idle'}/animations/${SPRITE_DIRECTIONS[facing]}/frame_${String(animationFrame).padStart(3, '0')}.png`;
+  const currentSpritePath = spritePath(isMoving ? 'Running' : 'Idle', facing, animationFrame);
 
   const dpadButton = (direction: Direction, label: string) => (
     <button
@@ -264,7 +285,7 @@ function App() {
               data-testid="player-character"
               aria-label="Our character"
             >
-              <img className="player-sprite" src={spritePath} alt="" draggable={false} />
+              <img className="player-sprite" src={currentSpritePath} alt="" draggable={false} />
             </div>
           </div>
         </div>
