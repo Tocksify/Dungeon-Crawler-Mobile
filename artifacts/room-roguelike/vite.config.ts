@@ -20,6 +20,9 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 const basePath = process.env.BASE_PATH;
+const tilesetPath = path.resolve(import.meta.dirname, '..', '..', 'Tileset');
+const rngPath = path.resolve(import.meta.dirname, '..', '..', 'RNG');
+const newCharacterPath = path.resolve(import.meta.dirname, '..', '..', 'NewCharacter');
 
 if (!basePath) {
   throw new Error(
@@ -33,8 +36,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     runtimeErrorOverlay(),
-    ...(process.env.NODE_ENV !== 'production' &&
-    process.env.REPL_ID !== undefined
+    ...(process.env.NODE_ENV !== 'production' && process.env.REPL_ID !== undefined
       ? [
           await import('@replit/vite-plugin-cartographer').then((m) =>
             m.cartographer({
@@ -50,19 +52,25 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, 'src'),
-      '@assets': path.resolve(
-        import.meta.dirname,
-        '..',
-        '..',
-        'attached_assets',
-      ),
+      '@assets': path.resolve(import.meta.dirname, '..', '..', 'attached_assets'),
+      '@tileset': tilesetPath,
+      '@rng': rngPath,
+      '@newcharacter': newCharacterPath,
+      '@rng/level/roguelike': path.resolve(import.meta.dirname, '..', '..', 'RNG/level/roguelike/index.js'),
     },
     dedupe: ['react', 'react-dom'],
   },
   root: path.resolve(import.meta.dirname),
+  optimizeDeps: {
+    include: ['@rng/level/roguelike'],
+  },
   build: {
     outDir: path.resolve(import.meta.dirname, 'dist/public'),
     emptyOutDir: true,
+    commonjsOptions: {
+      include: [/RNG/, /node_modules/],
+      transformMixedEsModules: true,
+    },
   },
   server: {
     port,
@@ -71,6 +79,7 @@ export default defineConfig({
     allowedHosts: true,
     fs: {
       strict: true,
+      allow: [path.resolve(import.meta.dirname), tilesetPath, rngPath, newCharacterPath],
     },
   },
   preview: {

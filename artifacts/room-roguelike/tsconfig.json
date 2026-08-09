@@ -9,9 +9,13 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "moduleResolution": "bundler",
+    "baseUrl": ".",
     "types": ["node", "vite/client"],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@rng/*": ["../../RNG/*"],
+      "@tileset/*": ["../../Tileset/*"],
+      "@newcharacter/*": ["../../NewCharacter/*"]
     }
   },
   "references": [

@@ -77,10 +77,216 @@
   width: var(--tile-size);
   height: var(--tile-size);
   place-items: center;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border: none;
   color: #555963;
   background: var(--floor);
+}
+
+.map-item {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  top: 8px;
+  left: 8px;
+  image-rendering: pixelated;
+}
+
+.map-tile--fog {
+  background: #000 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+.map-tile--wall-marked {
+  box-shadow: none;
+}
+
+.tile-map {
+  background: #000;
+}
+
+.screen-fade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  z-index: 20;
+}
+
+.map-tile--wall-marked {
+  box-shadow: none;
+}
+
+.screen-fade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.screen-fade--in {
+  opacity: 1;
+}
+
+.screen-fade--out {
+  opacity: 0;
+}
+
+.map-tile__wall-label {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  color: #ffb74d;
+  font-size: 0.65rem;
+  pointer-events: none;
+}
+
+.map-editor {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 20;
+  width: min(420px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-16px);
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.map-editor--open {
+  pointer-events: auto;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.map-editor--closed {
+  pointer-events: none;
+}
+
+.map-editor__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  background: rgba(12, 13, 17, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.map-editor__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.map-editor__header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.map-editor__header p {
+  margin: 4px 0 0;
+  color: #c7cad3;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.map-editor__close {
+  padding: 8px 12px;
+  border: 1px solid rgba(196, 200, 208, 0.16);
+  border-radius: 12px;
+  background: rgba(28, 30, 36, 0.92);
+  color: inherit;
+  cursor: pointer;
+}
+
+.map-editor__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: center;
+}
+
+.map-editor__actions button {
+  padding: 10px 12px;
+  border: 1px solid rgba(196, 200, 208, 0.12);
+  border-radius: 12px;
+  background: rgba(28, 30, 36, 0.92);
+  color: inherit;
+  cursor: pointer;
+}
+
+.map-editor__actions button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.map-editor__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.map-editor__toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: #8e95f8;
+}
+
+.map-editor__selected {
+  grid-column: span 2;
+  font-size: 0.92rem;
+}
+
+.map-editor__palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 10px;
+  max-height: 310px;
+  overflow: auto;
+  padding: 6px 0;
+}
+
+.map-editor__tile {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 10px;
+  border: 1px solid rgba(196, 200, 208, 0.12);
+  border-radius: 12px;
+  background: rgba(28, 30, 36, 0.92);
+  color: inherit;
+  cursor: pointer;
+}
+
+.map-editor__tile.is-selected {
+  border-color: #8e95f8;
+  box-shadow: 0 0 0 1px rgba(142, 149, 248, 0.35);
+}
+
+.map-editor__tile img,
+.map-editor__tile-fallback {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.map-editor__tile span {
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: center;
 }
 
 .tile-wall {
@@ -105,17 +311,17 @@
 .player {
   position: absolute;
   z-index: 5;
-  width: 128px;
-  height: 128px;
-  margin: -64px 0 0 -64px;
+  width: 160px;
+  height: 160px;
+  margin: -80px 0 0 -80px;
   pointer-events: none;
   will-change: left, top;
 }
 
 .player-sprite {
   display: block;
-  width: 128px;
-  height: 128px;
+  width: 160px;
+  height: 160px;
   image-rendering: pixelated;
   object-fit: contain;
 }
